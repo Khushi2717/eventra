@@ -27,10 +27,11 @@ def search_events(
     q: str | None = Query(None, max_length=100), venue: str | None = Query(None, max_length=100),
     category: Category | None = None, date_from: datetime | None = None, date_to: datetime | None = None,
     min_price: Decimal | None = Query(None, ge=0), max_price: Decimal | None = Query(None, ge=0),
-    db: Session = Depends(get_db),
+    include_past: bool = False, db: Session = Depends(get_db),
 ):
     return EventService(db).search(q=q, venue=venue, category=category, date_from=date_from,
-                                   date_to=date_to, min_price=min_price, max_price=max_price)
+                                   date_to=date_to, min_price=min_price, max_price=max_price,
+                                   include_past=include_past)
 
 
 @router.get("/{event_id}", response_model=EventOut)
