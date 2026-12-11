@@ -8,6 +8,8 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./eventra.db"
     jwt_secret: str = "dev-only-secret-change-me-dev-only-secret"
     jwt_expire_minutes: int = 60
+    # Local-dev convenience only. In production set false and run `alembic upgrade head`.
+    auto_create_tables: bool = True
     cors_origins: str = "http://localhost:5173"
     # Comma-separated emails that receive the admin role on registration.
     admin_emails: str = ""

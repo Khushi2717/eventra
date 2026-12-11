@@ -13,7 +13,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()
     app = FastAPI(title="Eventra API", version="1.0.0")
     engine = make_engine(settings.database_url)
-    Base.metadata.create_all(engine)  # dev convenience; Alembic owns production schema
+    if settings.auto_create_tables:
+        Base.metadata.create_all(engine)  # dev/test convenience; Alembic owns the production schema
     app.state.settings = settings
     app.state.session_factory = make_session_factory(engine)
     app.add_middleware(

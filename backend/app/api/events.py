@@ -4,11 +4,12 @@ from decimal import Decimal
 from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_db, require_admin
+from app.api.deps import get_current_user, get_db, require_admin
 from app.schemas.event import AddSeatsIn, Category, EventIn, EventOut
 from app.services.event_service import EventService
 
-router = APIRouter(prefix="/api/events", tags=["events"])
+# Every events endpoint requires a valid token; writes additionally require the admin role.
+router = APIRouter(prefix="/api/events", tags=["events"], dependencies=[Depends(get_current_user)])
 
 
 @router.post("", response_model=EventOut, status_code=201, dependencies=[Depends(require_admin)])
