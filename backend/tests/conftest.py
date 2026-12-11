@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from app.core.config import Settings
 from app.main import create_app
 
-ADMIN_EMAIL = "admin@eventra.test"
+ADMIN_EMAIL = "admin@eventra.dev"
 
 
 @pytest.fixture()
@@ -39,12 +39,12 @@ def admin_headers(client):
 
 @pytest.fixture()
 def user_headers(client):
-    return _register_and_login(client, "user@eventra.test")
+    return _register_and_login(client, "user@eventra.dev")
 
 
 @pytest.fixture()
 def other_user_headers(client):
-    return _register_and_login(client, "other@eventra.test", name="Other")
+    return _register_and_login(client, "other@eventra.dev", name="Other")
 
 
 def future(hours=48):
