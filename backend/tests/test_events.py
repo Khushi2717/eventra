@@ -50,7 +50,7 @@ def test_event_validation(client, admin_headers):
 def test_delete_event(client, admin_headers):
     eid = create(client, admin_headers).json()["id"]
     assert client.delete(f"/api/events/{eid}", headers=admin_headers).status_code == 204
-    assert client.get(f"/api/events/{eid}").status_code == 404
+    assert client.get(f"/api/events/{eid}", headers=admin_headers).status_code == 404
 
 
 def test_update_missing_event_is_404(client, admin_headers):
@@ -69,7 +69,7 @@ def test_list_returns_only_upcoming_events_soonest_first(client, admin_headers):
     create(client, admin_headers, code="LATE", starts_at=future(200))
     create(client, admin_headers, code="SOON", starts_at=future(5))
     create(client, admin_headers, code="OLD", starts_at=past(5))
-    codes = [e["code"] for e in client.get("/api/events").json()]
+    codes = [e["code"] for e in client.get("/api/events", headers=admin_headers).json()]
     assert codes == ["SOON", "LATE"]
 
 
@@ -79,7 +79,7 @@ def test_search_filters(client, admin_headers):
     create(client, admin_headers, code="S1", name="Derby", venue="Blue Stadium", category="sports", ticket_price="900", starts_at=future(300))
 
     def codes(**params):
-        return sorted(e["code"] for e in client.get("/api/events/search", params=params).json())
+        return sorted(e["code"] for e in client.get("/api/events/search", params=params, headers=admin_headers).json())
 
     assert codes(q="jazz") == ["C1"]
     assert codes(venue="blue") == ["C1", "S1"]
@@ -88,4 +88,19 @@ def test_search_filters(client, admin_headers):
     assert codes(date_from=future(50), date_to=future(150)) == ["K1"]
     assert codes(q="blue", category="sports") == ["S1"]
     assert codes(q="zzz") == []
-    assert client.get("/api/events/search", params={"min_price": 10, "max_price": 1}).status_code == 422
+    assert client.get("/api/events/search", params={"min_price": 10, "max_price": 1}, headers=admin_headers).status_code == 422
+
+
+def test_all_event_read_endpoints_require_authentication(client, admin_headers):
+    """Assessment lists the Events section as (Protected): reads need a valid token too."""
+    eid = create(client, admin_headers).json()["id"]
+    assert client.get("/api/events").status_code == 401
+    assert client.get("/api/events/search").status_code == 401
+    assert client.get(f"/api/events/{eid}").status_code == 401
+    assert client.get("/api/events", headers=admin_headers).status_code == 200
+
+
+def test_regular_user_can_read_events(client, admin_headers, user_headers):
+    eid = create(client, admin_headers).json()["id"]
+    assert client.get("/api/events", headers=user_headers).status_code == 200
+    assert client.get(f"/api/events/{eid}", headers=user_headers).status_code == 200

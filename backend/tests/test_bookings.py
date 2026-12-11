@@ -16,8 +16,8 @@ def book(client, headers, event_id, tickets):
     return client.post(f"/api/events/{event_id}/book", json={"tickets": tickets}, headers=headers)
 
 
-def seats(client, event_id):
-    return client.get(f"/api/events/{event_id}").json()["seats_available"]
+def seats(client, event_id, headers):
+    return client.get(f"/api/events/{event_id}", headers=headers).json()["seats_available"]
 
 
 def force_start_in_past(app, event_id):
@@ -36,7 +36,7 @@ def test_valid_booking_decreases_seats_and_records_everything(client, admin_head
     assert Decimal(b["unit_price"]) == Decimal("1500.50")
     assert Decimal(b["total_price"]) == Decimal("4501.50")
     assert b["booked_at"] and b["event"]["id"] == ev["id"] and b["reference"]
-    assert seats(client, ev["id"]) == 7
+    assert seats(client, ev["id"], admin_headers) == 7
 
 
 def test_total_price_uses_price_at_time_of_booking(client, admin_headers, user_headers):
@@ -52,20 +52,20 @@ def test_invalid_ticket_counts_rejected_and_seats_unchanged(client, admin_header
     for bad in (0, -1, 1.5, "2", None, True):
         res = book(client, user_headers, ev["id"], bad)
         assert res.status_code == 422, bad
-    assert seats(client, ev["id"]) == 5
+    assert seats(client, ev["id"], admin_headers) == 5
 
 
 def test_cannot_book_more_than_available(client, admin_headers, user_headers):
     ev = make_event(client, admin_headers, seats_available=5)
     res = book(client, user_headers, ev["id"], 6)
     assert res.status_code == 409 and "seats" in res.json()["error"]["message"].lower()
-    assert seats(client, ev["id"]) == 5
+    assert seats(client, ev["id"], admin_headers) == 5
 
 
 def test_can_book_exactly_remaining_then_sold_out(client, admin_headers, user_headers, other_user_headers):
     ev = make_event(client, admin_headers, seats_available=2)
     assert book(client, user_headers, ev["id"], 2).status_code == 201
-    assert client.get(f"/api/events/{ev['id']}").json()["is_sold_out"] is True
+    assert client.get(f"/api/events/{ev['id']}", headers=admin_headers).json()["is_sold_out"] is True
     res = book(client, other_user_headers, ev["id"], 1)
     assert res.status_code == 409 and "sold out" in res.json()["error"]["message"].lower()
 
@@ -75,7 +75,7 @@ def test_cannot_book_started_or_past_event(client, app, admin_headers, user_head
     force_start_in_past(app, ev["id"])
     res = book(client, user_headers, ev["id"], 1)
     assert res.status_code == 409 and "started" in res.json()["error"]["message"].lower()
-    assert seats(client, ev["id"]) == 5
+    assert seats(client, ev["id"], admin_headers) == 5
 
 
 def test_booking_requires_auth_and_existing_event(client, admin_headers, user_headers):
@@ -97,7 +97,7 @@ def test_cancel_restores_seats_and_marks_cancelled(client, admin_headers, user_h
     b = book(client, user_headers, ev["id"], 4).json()
     res = client.post(f"/api/bookings/{b['id']}/cancel", headers=user_headers)
     assert res.status_code == 200 and res.json()["status"] == "cancelled"
-    assert seats(client, ev["id"]) == 10
+    assert seats(client, ev["id"], admin_headers) == 10
 
 
 def test_cannot_cancel_twice_and_seats_not_double_restored(client, admin_headers, user_headers):
@@ -106,7 +106,7 @@ def test_cannot_cancel_twice_and_seats_not_double_restored(client, admin_headers
     client.post(f"/api/bookings/{b['id']}/cancel", headers=user_headers)
     res = client.post(f"/api/bookings/{b['id']}/cancel", headers=user_headers)
     assert res.status_code == 409 and "already" in res.json()["error"]["message"].lower()
-    assert seats(client, ev["id"]) == 10
+    assert seats(client, ev["id"], admin_headers) == 10
 
 
 def test_only_owner_can_cancel(client, admin_headers, user_headers, other_user_headers):
@@ -115,7 +115,7 @@ def test_only_owner_can_cancel(client, admin_headers, user_headers, other_user_h
     # 404 (not 403) so booking ids of other users are not discoverable.
     assert client.post(f"/api/bookings/{b['id']}/cancel", headers=other_user_headers).status_code == 404
     assert client.post(f"/api/bookings/{b['id']}/cancel", headers=admin_headers).status_code == 404
-    assert seats(client, ev["id"]) == 8
+    assert seats(client, ev["id"], admin_headers) == 8
 
 
 def test_cannot_cancel_after_event_started(client, app, admin_headers, user_headers):
@@ -124,7 +124,7 @@ def test_cannot_cancel_after_event_started(client, app, admin_headers, user_head
     force_start_in_past(app, ev["id"])
     res = client.post(f"/api/bookings/{b['id']}/cancel", headers=user_headers)
     assert res.status_code == 409 and "started" in res.json()["error"]["message"].lower()
-    assert seats(client, ev["id"]) == 8
+    assert seats(client, ev["id"], admin_headers) == 8
 
 
 def test_cancel_unknown_booking_404(client, user_headers):
@@ -156,4 +156,4 @@ def test_concurrent_bookings_never_oversell(app, client, admin_headers):
     [t.start() for t in threads]
     [t.join() for t in threads]
     assert results.count(201) == 5 and results.count(409) == 15
-    assert seats(client, ev["id"]) == 0
+    assert seats(client, ev["id"], admin_headers) == 0
