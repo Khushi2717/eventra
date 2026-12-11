@@ -1,8 +1,12 @@
 """Shared fixtures. Tests use a real file-backed SQLite database (never in-memory)."""
 from datetime import datetime, timedelta, timezone
 
+import os
+
 import pytest
 from fastapi.testclient import TestClient
+
+from app.core.database import Base
 
 from app.core.config import Settings
 from app.main import create_app
@@ -12,12 +16,18 @@ ADMIN_EMAIL = "admin@eventra.dev"
 
 @pytest.fixture()
 def app(tmp_path):
+    # Default: throwaway file-backed SQLite. Set TEST_DATABASE_URL to run the whole suite on PostgreSQL.
     settings = Settings(
-        database_url=f"sqlite:///{tmp_path / 'test.db'}",
+        database_url=os.environ.get("TEST_DATABASE_URL") or f"sqlite:///{tmp_path / 'test.db'}",
         jwt_secret="test-secret-test-secret-test-secret-1234",
         admin_emails=ADMIN_EMAIL,
     )
-    return create_app(settings)
+    application = create_app(settings)
+    yield application
+    if os.environ.get("TEST_DATABASE_URL"):  # keep tests isolated on a shared server database
+        engine = application.state.session_factory.kw["bind"]
+        Base.metadata.drop_all(engine)
+        engine.dispose()
 
 
 @pytest.fixture()
