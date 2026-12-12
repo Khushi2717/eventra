@@ -21,6 +21,7 @@ def app(tmp_path):
         database_url=os.environ.get("TEST_DATABASE_URL") or f"sqlite:///{tmp_path / 'test.db'}",
         jwt_secret="test-secret-test-secret-test-secret-1234",
         admin_emails=ADMIN_EMAIL,
+        auto_create_tables=True,
     )
     application = create_app(settings)
     yield application
