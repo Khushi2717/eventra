@@ -1,5 +1,5 @@
 import { Search, SearchX } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { TicketCard } from "../components/TicketCard";
 import { Button, EmptyState, ErrorState, Field, Select, Skeleton } from "../components/ui";
@@ -20,10 +20,20 @@ const dayEnd = (d: string) => (d ? new Date(`${d}T23:59:59`).toISOString() : und
 export function EventsPage() {
   const [params, setParams] = useSearchParams();
   const get = (k: string) => params.get(k) ?? "";
-  const setParam = (k: string, v: string) => setParams((p) => { const n = new URLSearchParams(p); if (v) n.set(k, v); else n.delete(k); return n; }, { replace: true });
+  // The search box updates the URL after a short delay. That delayed call must read the *latest* URL, not the one
+  // from when the timer started, or it would wipe out a filter the user clicked in the meantime.
+  const latest = useRef({ params, setParams });
+  latest.current = { params, setParams };
+  const setParam = (k: string, v: string) => {
+    const next = new URLSearchParams(latest.current.params);
+    if ((next.get(k) ?? "") === v) return; // nothing changed
+    if (v) next.set(k, v); else next.delete(k);
+    latest.current.params = next; // so two quick updates build on each other
+    latest.current.setParams(next, { replace: true });
+  };
 
   const [search, setSearch] = useState(get("q"));
-  useEffect(() => { const t = setTimeout(() => setParam("q", search.trim()), 300); return () => clearTimeout(t); }, [search]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const t = setTimeout(() => setParam("q", search.trim()), 300); return () => clearTimeout(t); }, [search]);
 
   const minP = get("min_price"), maxP = get("max_price"), from = get("date_from"), to = get("date_to");
   const rangeError = minP && maxP && Number(minP) > Number(maxP) ? "Minimum price can't be higher than the maximum."

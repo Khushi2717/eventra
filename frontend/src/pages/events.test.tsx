@@ -49,6 +49,16 @@ describe("event discovery", () => {
     expect(screen.getByRole("button", { name: /^sports$/i })).toHaveAttribute("aria-pressed", "true");
   });
 
+  it("keeps a clicked category even when the search box's delayed update fires afterwards", async () => {
+    mockApi({ ...withMe(USER), "GET /events": () => ({ json: [jazz, derby] }), "GET /events/search": () => ({ json: [derby] }) });
+    renderApp("/events", USER);
+    await screen.findByText("Blue Hour Jazz");
+    await userEvent.click(screen.getByRole("button", { name: /^sports$/i }));
+    await new Promise((r) => setTimeout(r, 600)); // let the 300 ms search debounce fire
+    expect(screen.getByRole("button", { name: /^sports$/i })).toHaveAttribute("aria-pressed", "true");
+    expect(await screen.findByText("1 event")).toBeInTheDocument();
+  });
+
   it("sends price and date-range filters to the API", async () => {
     const calls = mockApi({ ...withMe(USER), "GET /events": () => ({ json: [jazz] }), "GET /events/search": () => ({ json: [jazz] }) });
     renderApp("/events?min_price=500&max_price=1500&date_from=2030-01-01", USER);
@@ -56,7 +66,9 @@ describe("event discovery", () => {
     const search = calls.find((c) => c.path.startsWith("/events/search"))!;
     expect(search.path).toContain("min_price=500");
     expect(search.path).toContain("max_price=1500");
-    expect(search.path).toContain("date_from=2030-01-01T"); // converted to an absolute ISO instant
+    // 1 Jan at the viewer's local midnight, as an absolute UTC instant (differs by timezone, so compute it here).
+    const expected = encodeURIComponent(new Date("2030-01-01T00:00:00").toISOString());
+    expect(search.path).toContain(`date_from=${expected}`);
   });
 
   it("blocks an impossible price range with a message instead of calling the API", async () => {
