@@ -41,7 +41,7 @@ function HeroTicket() {
 
 function ComingUp() {
   const { user } = useAuth();
-  const { data, isLoading } = useEvents();
+  const { data, isLoading } = useEvents({}, !!user); // listings are protected: never fetch while logged out
   if (!user) {
     return (
       <div className="rounded-2xl border border-dashed border-edge p-8 text-center sm:p-12">
@@ -54,7 +54,7 @@ function ComingUp() {
       </div>
     );
   }
-  if (isLoading) return <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-96" />)}</div>;
+  if (user && isLoading) return <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-96" />)}</div>;
   const soonest = (data ?? []).slice(0, 3);
   const almostGone = (data ?? []).filter((e) => !e.is_sold_out && e.seats_available <= 10).slice(0, 3);
   if (soonest.length === 0) return <p className="text-mist">No upcoming events yet. Check back soon.</p>;

@@ -1,5 +1,6 @@
 """Demo data for local development: `python -m app.seed`. Safe to run repeatedly."""
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 from decimal import Decimal
 
 from sqlalchemy import select
@@ -41,11 +42,12 @@ def run_seed(db: Session, settings: Settings) -> None:
     for name, email, role in (("Eventra Admin", admin_email, "admin"), ("Demo User", "demo@eventra.dev", "user")):
         if db.scalar(select(User).where(User.email == email)) is None:
             db.add(User(name=name, email=email, password_hash=hash_password(DEMO_PASSWORD), role=role))
-    today = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
+    ist = ZoneInfo("Asia/Kolkata")  # seed times are written as IST wall-clock, stored as UTC
+    today = datetime.now(ist)
     existing = set(db.scalars(select(Event.code)))
     for code, name, venue, category, days, hour, price, seats, desc in EVENTS:
         if code not in existing:
-            starts = (today + timedelta(days=days)).replace(hour=hour - 5 if hour >= 5 else hour)  # ~IST wall time in UTC
+            starts = (today + timedelta(days=days)).replace(hour=hour, minute=0, second=0, microsecond=0).astimezone(timezone.utc)
             db.add(Event(code=code, name=name, venue=venue, category=category, starts_at=starts,
                          ticket_price=Decimal(price), seats_available=seats, description=desc))
     db.commit()

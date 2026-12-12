@@ -9,8 +9,9 @@ const toQuery = (params: Record<string, string | boolean | undefined>): string =
   return s ? `?${s}` : "";
 };
 
-export const useEvents = (filters: EventFilters = {}) =>
+export const useEvents = (filters: EventFilters = {}, enabled = true) =>
   useQuery({
+    enabled,
     queryKey: ["events", filters],
     queryFn: () => {
       const hasFilter = Object.values(filters).some(Boolean);
