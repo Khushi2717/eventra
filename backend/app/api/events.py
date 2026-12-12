@@ -1,7 +1,7 @@
-from datetime import datetime
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, Query, Response
+from pydantic import AwareDatetime
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_db, require_admin
@@ -25,7 +25,7 @@ def list_events(db: Session = Depends(get_db)):
 @router.get("/search", response_model=list[EventOut])
 def search_events(
     q: str | None = Query(None, max_length=100), venue: str | None = Query(None, max_length=100),
-    category: Category | None = None, date_from: datetime | None = None, date_to: datetime | None = None,
+    category: Category | None = None, date_from: AwareDatetime | None = None, date_to: AwareDatetime | None = None,
     min_price: Decimal | None = Query(None, ge=0), max_price: Decimal | None = Query(None, ge=0),
     include_past: bool = False, db: Session = Depends(get_db),
 ):
