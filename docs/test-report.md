@@ -18,7 +18,7 @@ The suite has grown to 52 since; the 8 newer tests (admin, error format) were ru
 
 | Test files | Executed | Passed | Failed | Statement coverage |
 |---|---|---|---|---|
-| 4 | 55 | 55 | 0 | 97.29% (branches 91.74%, functions 89.01%) |
+| 4 | 56 | 56 | 0 | 97.32% (branches 91.83%, functions 89.13%) |
 
 Covers: validation, API client, registration, login, protected routes, session restore, event listing,
 search, category/price/date filters, sorting, empty/error/loading states, ticket selection, booking confirmation,
@@ -33,6 +33,22 @@ sold-out and started events, My Bookings, cancellation, admin access control, cr
 `scripts/capture-screenshots.mjs` drives the running app and asserts 22 checks (register, validation, search,
 booking, seat decrease, cancellation, seat restore, sold-out button disabled, admin blocked for users, admin dashboard,
 mobile overflow). Result: **22/22 passed, 0 browser console errors.**
+
+## Windows 11 run (developer's machine, Python 3.11.9, Node 22, IST)
+
+| Suite | Result |
+|---|---|
+| Backend (pytest) | 52 passed, 0 failed (56 s) |
+| Frontend (Vitest) | 56 passed, 0 failed |
+
+Running the suites on Windows found two real bugs, both fixed with tests:
+
+1. The seed script needs time-zone data that Windows does not ship; `tzdata` was added to `requirements.txt`.
+2. The events search box's delayed URL update could erase a category the user clicked in the meantime
+   (a race condition). Fixed, with a regression test. A date-filter test also wrongly assumed a UTC machine; it is now timezone-independent.
+
+The app was also used by hand on Windows: register/login, search, booking (seats 5 to 3), cancellation (seats back to 5),
+and as admin: add seats, create event, delete event.
 
 ## Not verified
 

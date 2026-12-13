@@ -33,7 +33,7 @@ More are in `docs/screenshots/`.
 | Layer | Choice |
 |---|---|
 | Frontend | React 18, TypeScript, Vite, Tailwind CSS 4, Framer Motion, Lucide, React Router, TanStack Query |
-| Backend | Python 3.12, FastAPI, SQLAlchemy 2, Pydantic 2, PyJWT, bcrypt |
+| Backend | Python 3.11+ (developed on 3.12, also run on 3.11), FastAPI, SQLAlchemy 2, Pydantic 2, PyJWT, bcrypt |
 | Database | PostgreSQL 16 (production, Docker) · SQLite file (local dev). Alembic migrations |
 | Tests | pytest + pytest-cov · Vitest + React Testing Library |
 
@@ -106,7 +106,8 @@ cancel restores seats · no double cancel · sold-out events reject bookings.
 
 ## Run it locally
 
-Prerequisites: Python 3.12, Node 20+ (22 used), npm. PostgreSQL is optional locally (SQLite works out of the box).
+Prerequisites: Python 3.11 or 3.12, Node 20+ (22 used), npm. PostgreSQL is optional locally (SQLite works out of the box).
+Python 3.14 has not been tested; use 3.11 or 3.12 (on Windows: `py -3.11 -m venv .venv`).
 
 **Backend** (terminal 1, from the repo root)
 
@@ -148,11 +149,13 @@ docker compose up --build
 ```bash
 cd backend && pytest --cov=app                  # 52 tests
 TEST_DATABASE_URL=postgresql+psycopg2://user:pass@localhost:5432/eventra_test pytest   # run on PostgreSQL
-cd frontend && npm test                          # 55 tests
+cd frontend && npm test                          # 56 tests
 npm run lint && npm run typecheck && npm run build
 ```
 
-Results are in [docs/test-report.md](docs/test-report.md): backend 52/52 (97% coverage), frontend 55/55 (97% statements).
+Results are in [docs/test-report.md](docs/test-report.md): backend 52/52 (97% coverage), frontend 56/56 (97% statements).
+
+Both suites were also run on a Windows 11 machine (Python 3.11.9, Node 22, India Standard Time): backend 52/52, frontend 56/56. That run found two real bugs (missing `tzdata` on Windows; a filter race in the events search), both fixed with tests.
 
 ## My AI Usage
 

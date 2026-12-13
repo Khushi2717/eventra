@@ -149,9 +149,9 @@ export function AdminPage() {
                       <td className="px-4 py-3">{s?.tickets_sold ?? 0}</td>
                       <td className="px-4 py-3">{formatPrice(s?.revenue ?? 0)}</td>
                       <td className="px-4 py-3"><div className="flex gap-1">
-                        <Button size="sm" variant="ghost" aria-label={`Edit ${e.name}`} onClick={() => setEditing(e)}><Pencil className="size-4" aria-hidden /></Button>
-                        <Button size="sm" variant="ghost" aria-label={`Add seats to ${e.name}`} onClick={() => setSeatsFor(e)}><Armchair className="size-4" aria-hidden /></Button>
-                        <Button size="sm" variant="ghost" aria-label={`Delete ${e.name}`} onClick={() => { setDeleteError(""); setDeleting(e); }}><Trash2 className="size-4" aria-hidden /></Button>
+                        <Button size="sm" variant="ghost" aria-label={`Edit ${e.name}`} title="Edit event" onClick={() => setEditing(e)}><Pencil className="size-4" aria-hidden /></Button>
+                        <Button size="sm" variant="ghost" aria-label={`Add seats to ${e.name}`} title="Add seats" onClick={() => setSeatsFor(e)}><Armchair className="size-4" aria-hidden /></Button>
+                        <Button size="sm" variant="ghost" aria-label={`Delete ${e.name}`} title="Delete event" onClick={() => { setDeleteError(""); setDeleting(e); }}><Trash2 className="size-4" aria-hidden /></Button>
                       </div></td>
                     </tr>
                   );
