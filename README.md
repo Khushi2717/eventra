@@ -159,27 +159,49 @@ Both suites were also run on a Windows 11 machine (Python 3.11.9, Node 22, India
 
 ## My AI Usage
 
-> **Khushi: this section needs your own words before you submit.** I (Claude) have only filled in what I can state as fact.
-> Replace every `[YOU TO COMPLETE]` marker. Do not claim work you did not do.
+**Tools:** Claude (Anthropic), used in one long chat conversation. ChatGPT (OpenAI) was used to review the wording of the "My AI Usage" section. No other AI tools were used.
 
-**AI tools used:** Claude (Anthropic), in a chat conversation. [YOU TO COMPLETE: list any other AI tool you used.]
+**How I used it**
+Claude was my main development tool. I gave it the assessment and my requirements, and it generated the
+architecture, the tests (written before the implementation), the backend and frontend code, the database
+migrations, the Docker configuration and the documentation. I did not write the code myself. My role was to
+direct the work, run it, check it against the assessment, and test it independently on my own machine.
 
-**What Claude did (factual):**
-- Read the assessment PDF, planned the architecture and chose the stack.
-- Wrote the backend tests first, then the implementation, in red → green commits (auth, events, bookings,
-  admin stats, error format, migrations, seed script).
-- Built the React frontend, the Alembic migrations, the Docker files and this documentation.
-- Ran the test suites, the PostgreSQL checks and a headless-browser walkthrough, and fixed the problems they found
-  (for example: events were publicly readable although the assessment marks them protected; the Tailwind packages were
-  mismatched; seeded event times were off by 30 minutes).
-- Frontend tests were written after the components, not before; the strict TDD history is on the backend.
+**What I did myself**
+- Environment-specific testing: ran both the backend and frontend test suites on my Windows machine
+  (Python 3.11, India timezone).
+- Bug discovery: running the tests on Windows exposed two issues that Claude's Linux environment had not shown:
+  missing timezone data for the seed script, and a race condition where a delayed search-box update could
+  overwrite a selected category filter. Claude diagnosed the causes and wrote the fixes; I applied them and
+  confirmed they work.
+- Test verification: confirmed that all 52 backend and 56 frontend tests pass on my machine after the fixes.
+- Manual testing: personally tested registration, login, searching, filtering, booking, cancellation, seat
+  availability updates, the sold-out button and the admin workflows (adding seats, creating, editing and
+  deleting events).
+- Responsive testing: checked the phone-sized layout in the browser's developer tools.
+- Usability: I could not find the Add seats button because the admin icons had no labels; Claude added
+  tooltips and I checked them.
+- Repository management: ran the commands that removed generated coverage files from Git (Claude spotted
+  them) and added ignore rules; created the GitHub repository; when GitHub rejected my push because of a
+  private email address, I rewrote the commit author email using a backup branch and checked that no file
+  contents changed.
+- Final validation: re-ran the tests and re-checked the application after each change.
 
-**What I personally reviewed and validated:** [YOU TO COMPLETE: e.g. which files you read, what you ran yourself,
-what you changed and why.]
+**What I reviewed and understand**
+I tested the behaviour of authentication, search and filtering, booking and cancellation with seat counts,
+admin event management and the frontend interactions by using the application. I have not read all of the
+generated code line by line.
 
-**What I learned:** [YOU TO COMPLETE]
+**What I learned**
+Passing tests in one environment do not guarantee that an application works everywhere. I learned the value
+of testing on a second machine, how asynchronous frontend updates can cause race conditions, why generated
+files and private email addresses matter in a Git repository, and the importance of testing complete user
+workflows and not only unit tests.
 
-**How AI affected my speed and quality:** [YOU TO COMPLETE]
+**Effect on speed and quality**
+AI made building this much faster. Its code cannot be accepted without checking, so my main contribution was
+independent testing: finding problems the first version missed, applying and validating the fixes, and
+confirming the final behaviour by hand.
 
 **Prompt history:** the full, unedited conversation export(s) are in [`prompts/`](prompts/).
 
