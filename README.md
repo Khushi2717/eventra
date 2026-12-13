@@ -203,7 +203,7 @@ AI made building this much faster. Its code cannot be accepted without checking,
 independent testing: finding problems the first version missed, applying and validating the fixes, and
 confirming the final behaviour by hand.
 
-**Prompt history:** the full, unedited conversation export(s) are in [`prompts/`](prompts/).
+**Prompt history:** the Claude and ChatGPT conversation exports are not included in this repository; the `prompts/` folder is empty.
 
 ## Git
 
